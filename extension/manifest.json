@@ -5,6 +5,10 @@
   "description": "Route selected hostnames through Mullvad in your current Chrome window. Requires the Windows helper and Mullvad subscription.",
   "permissions": ["proxy", "tabs", "scripting", "nativeMessaging", "storage", "declarativeNetRequestWithHostAccess"],
   "optional_host_permissions": ["*://*/*"],
+  "incognito": "not_allowed",
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; connect-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+  },
   "options_page": "manage.html",
   "web_accessible_resources": [{"resources":["handoff.html"],"matches":["http://*/*","https://*/*"]}],
   "action": {"default_popup": "popup.html", "default_title": "Open with TabbyVPN"},

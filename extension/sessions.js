@@ -40,6 +40,12 @@ function pac(sites) {
   })
   return 'function FindProxyForURL(url,host){host=host.toLowerCase().replace(/\\.$/,"");' + lines.join('') + 'return "DIRECT";}'
 }
+function controlsRoutes(state, sites) {
+  const config = state?.value
+  return state?.levelOfControl === 'controlled_by_this_extension' &&
+    config?.mode === 'pac_script' && config.pacScript?.mandatory === true &&
+    config.pacScript.data === pac(sites)
+}
 async function applySites() {
   const sites = activeSites()
   const state = await settings.get({incognito:false})
@@ -52,7 +58,7 @@ async function applySites() {
     const data = pac(sites)
     await settings.set({scope,value:{mode:'pac_script',pacScript:{data,mandatory:true}}})
     const current = await settings.get({incognito:false})
-    if (current.levelOfControl !== 'controlled_by_this_extension' || current.value.pacScript?.data !== data) {
+    if (!controlsRoutes(current,sites)) {
       throw Error('Chrome did not apply the site proxy. No route opened.')
     }
   } else if (ours) {
@@ -82,8 +88,7 @@ async function tabStatus(tab) {
   if (!site) return {...none,detail:host+' has no active route.'}
   const session = sessions.get(site.route)
   const state = await settings.get({incognito:false}).catch(()=>null)
-  if (state?.levelOfControl !== 'controlled_by_this_extension' ||
-      state.value?.pacScript?.data !== pac(sites) || !session?.port) {
+  if (!controlsRoutes(state,sites) || !session?.port) {
     return {badge:'!',title:'Route unavailable',detail:host+' could not be verified. Reopen the route.'}
   }
   return {badge:'VPN',title:'Mullvad route active',detail:host+' · Last verified in '+session.location}
@@ -228,7 +233,14 @@ async function routeTab(msg, sender, automatic = false) {
     previous = owners.get(tab.id)
     owners.set(tab.id,new Map(previous).set(host,msg.route))
     await applySites()
-    if (!sessions.get(msg.route)?.port) throw Error('The proxy disconnected before navigation.')
+    // Proxy ownership can change during asynchronous rule and badge updates.
+    if (automatic && !await chrome.permissions.contains({origins:['*://'+host+'/*']})) {
+      throw Error('Site access changed. No navigation started.')
+    }
+    const current = await settings.get({incognito:false})
+    if (!sessions.get(msg.route)?.port || !controlsRoutes(current,activeSites())) {
+      throw Error('Chrome lost the verified proxy before navigation. Retry the route.')
+    }
     if (!automatic) await chrome.tabs.update(tab.id,{url:target,active:true})
     if (!automatic) await refreshBadges()
     return {open:true,location:result.location}

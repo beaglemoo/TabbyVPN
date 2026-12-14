@@ -64,7 +64,7 @@ function harness(previous) {
         Object.assign(h.tabs.get(id),opts)
       }
     },
-    runtime:{
+    runtime:{id:"test",
       onMessage:event(),onStartup:event(),onInstalled:event(),
       getURL:page=>'chrome-extension://test/'+page,
       connectNative:()=>{
@@ -83,7 +83,7 @@ function harness(previous) {
   const load=name=>vm.runInContext(fs.readFileSync('extension/'+name,'utf8'),context)
   context.importScripts=load
   load('worker.js')
-  h.send=(msg,page='popup.html',sender={})=>new Promise(resolve=>chrome.runtime.onMessage.fire(msg,{url:chrome.runtime.getURL(page),...sender},resolve))
+  h.send=(msg,page='popup.html',sender={})=>new Promise(resolve=>chrome.runtime.onMessage.fire(msg,{id:'test',url:chrome.runtime.getURL(page),...sender},resolve))
   h.open=(route='@UK',url='https://example.com/x')=>h.send({route,url,windowId:14})
   h.close=async id=>{h.tabs.delete(id);await chrome.tabs.onRemoved.fire(id)}
   h.pac=host=>vm.runInNewContext(h.state.value.pacScript.data+';FindProxyForURL("",host)',{host})
@@ -393,4 +393,39 @@ test('setup opens once on first installation and stays closed on updates',async(
  await h.chrome.runtime.onInstalled.fire({reason:'install'})
  await h.chrome.runtime.onInstalled.fire({reason:'update'})
  assert.deepEqual(opened,['chrome-extension://test/account.html'])
+})
+
+test('proxy must still be owned and mandatory after badge updates',async()=>{
+ for (const change of ['ownership','mandatory']) {
+  const h=harness()
+  h.tabs.set(1,{id:1,url:'https://example.org/',active:true})
+  h.chrome.action.setTitle=async()=>{
+   if(h.state.value.pacScript) {
+    if(change==='ownership') h.state.levelOfControl='controlled_by_other_extensions'
+    else h.state.value.pacScript.mandatory=false
+   }
+  }
+  assert.match((await h.open()).error,/proxy before navigation/)
+  assert.ok(!h.log.includes('navigate'))
+  assert.deepEqual([...h.tabs.keys()],[1])
+  assert.equal(h.ports[0].closed,true)
+ }
+})
+test('foreign, framed and private senders cannot open a route',async()=>{
+ const h=harness()
+ for(const sender of [{id:'other'},{frameId:1},{tab:{incognito:true}}]){
+  const result=await h.send({url:'https://example.com',route:'@UK',windowId:14},'popup.html',sender)
+  assert.match(result.error,/Invalid extension sender/)
+ }
+ assert.equal(h.ports.length,0)
+})
+test('automatic handoff requires current site permission',async()=>{
+ const h=harness()
+ const host='example.com', url='https://example.com/'
+ await h.send({action:'update',automatic:true,host,route:'@UK'},'manage.html')
+ const rule=(await h.chrome.storage.local.get())['auto:'+host]
+ h.chrome.permissions.contains=async()=>false
+ const result=await h.send({url},'handoff.html#'+rule.token+'/'+url,{tab:{id:5,windowId:14},frameId:0})
+ assert.match(result.error,/site access/)
+ assert.equal(h.ports.length,0)
 })

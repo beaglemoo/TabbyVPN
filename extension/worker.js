@@ -30,12 +30,18 @@ async function update({host, route, automatic, forget}) {
   await chrome.storage.local.set({[key]:{id,route,token},['site:'+host]:route})
 }
 async function handle(msg, sender) {
+  if (sender.id !== chrome.runtime.id || sender.tab?.incognito || (sender.frameId ?? 0)!==0) {
+    throw Error('Invalid extension sender.')
+  }
   const from = sender.url.split(/[?#]/)[0]
   if (from === chrome.runtime.getURL('handoff.html')) {
     if (sender.frameId !== 0 || !sender.tab || !msg.url) throw Error('Invalid handoff.')
     const key = 'auto:' + siteHost(msg.url)
     const rule = (await chrome.storage.local.get(key))[key]
     if (!rule?.token || sender.url !== from+'#'+rule.token+'/'+msg.url) throw Error('This route has changed. Visit the site again.')
+    if (!await chrome.permissions.contains({origins:['*://'+siteHost(msg.url)+'/*']})) {
+      throw Error('Restore site access before opening this route.')
+    }
     return routeTab({url:msg.url,route:rule.route},sender,true)
   }
   if (from === chrome.runtime.getURL('account.html') && msg.checkOnly) {
