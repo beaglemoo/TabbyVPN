@@ -1,0 +1,39 @@
+* { box-sizing:border-box }
+body { margin:0; width:360px; color:#102d40; font:14px/1.45 "Segoe UI",sans-serif }
+header { display:flex; align-items:center; gap:10px; padding:16px 22px; background:#123649; color:white; font-size:21px; font-weight:700; letter-spacing:-.6px }
+main { padding:19px 22px }
+#current { padding:10px 12px; margin-bottom:12px; color:#42596a; background:#edf3f6; border-radius:8px; overflow-wrap:anywhere }
+#current[data-badge="VPN"] { color:#005548; background:#dbf7eb }
+#current[data-badge="!"] { color:#8d2c16; background:#fff0e9 }
+#labelTab { padding:5px 0 0; background:transparent; color:inherit; text-decoration:underline }
+#routeDetail { font-size:13px }
+#usage { font-size:13px; margin-bottom:5px }
+#slots { color:#445f6d; margin-top:3px }
+#account { display:block; margin-bottom:14px }
+#account.start { background:#006b61; color:white; padding:12px; text-align:center; text-decoration:none; border-radius:8px }
+label { display:block; font-weight:600; margin-bottom:6px }
+input, select, button { font:inherit; color:inherit }
+button,select,summary,input[type=checkbox] { cursor:pointer }
+input[type=url],select { width:100%; padding:10px; border:1px solid #a5bbc3; border-radius:7px; margin-bottom:15px; background:#f6fafb }
+.remember { display:flex; align-items:center; gap:7px; font-weight:400 }
+input[type=checkbox] { margin:0; accent-color:#006b61; width:16px; height:16px }
+button { border:0; border-radius:8px; font-weight:600 }
+#manage { margin-left:auto }
+#setup,#manage { color:#96f2d5; background:none; font-size:14px }
+#auto { padding:6px 0; background:none; color:#006b61 }
+#auto:disabled { color:#526977 }
+#setup:hover,summary:hover { text-decoration:underline }
+#open { margin-top:12px; padding:12px; width:100%; color:white; background:#006b61; font-size:16px }
+#open:hover { background:#005349 }
+#open:disabled { background:#526977; cursor:default }
+span { float:right; margin-right:4px }
+p,ol { color:#445f6d; font-size:13px; margin:12px 0 }
+#status:empty { display:none }
+#status { font-weight:600; color:#006b61 }
+#status.error { color:#a0321f }
+details { border-top:1px solid #d7e3e7; padding-top:12px }
+summary,a { color:#006b61; font-weight:600 }
+ol { padding-left:19px }
+li { margin:7px 0 }
+code { display:block; font-size:12px; user-select:all }
+:focus-visible { outline:3px solid #dd8128; outline-offset:2px }

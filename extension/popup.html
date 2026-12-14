@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>TabbyVPN</title>
+<link rel="stylesheet" href="style.css">
+<header><img src="48.png" width="38" height="38" alt="">TabbyVPN
+<button id="manage" type="button">Routes</button>
+<button id="setup" type="button">Setup</button></header>
+<main>
+<section id="current" aria-live="polite"><strong id="routeState">Checking this tab…</strong><div id="routeDetail"></div><button type="button" id="labelTab" hidden>Show [VPN] in tab titles</button></section>
+<div id="usage"><strong id="connections">Checking connections…</strong><div id="slots" hidden></div></div>
+<a id="account" href="account.html" target="_blank" rel="noopener">Connect Mullvad</a>
+<form>
+<label for="url">Page to open</label>
+<input id="url" type="url" placeholder="https://example.com" autocomplete="off" required>
+<label for="route">Mullvad exit</label>
+<select id="route" disabled><option>Looking for routes…</option></select>
+<label class="remember"><input type="checkbox" id="remember"> Always route this site through this exit</label>
+<button id="auto" type="button" disabled>Manage site rules</button>
+<button id="open" disabled>Open in new tab <span>↗</span></button>
+</form>
+<p role="status" id="status"></p>
+<p>TabbyVPN checks tab URLs locally for routing. All regular tabs share the exit for this exact hostname until the last routed tab closes. Other domains, including embeds, connect directly.</p>
+<details id="guide"><summary>Windows setup</summary>
+<ol>
+<li><a href="account.html" target="_blank" rel="noopener">Open companion setup</a> to check installation.</li>
+<li>Connect your Mullvad account once the companion is ready.</li>
+<li>Optional manual profiles go in <code>%LOCALAPPDATA%\TabbyVPN\Routes</code></li>
+</ol>
+<p>The helper receives your selected exit. It verifies the exit with Mullvad before opening the tab.</p>
+</details>
+</main>
+<script src="locations.js"></script>
+<script src="popup.js"></script>
+</html>

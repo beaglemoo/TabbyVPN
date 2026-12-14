@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Connect Mullvad | TabbyVPN</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+<header><img src="48.png" alt="" width="38">TabbyVPN</header>
+<main id="handoff" class="setup">
+<nav aria-label="Setup progress"><span>1 Companion</span><span>2 Mullvad</span><span>3 Browse</span></nav>
+<section id="install" hidden>
+<h1 id="installTitle">Install TabbyVPN Companion</h1>
+<p id="platform">The companion connects Chrome to Mullvad on Windows x64. An active Mullvad subscription is required.</p>
+<div id="instructions">
+<a class="download" id="download" target="_blank" rel="noopener noreferrer" hidden>Download for Windows</a>
+<p id="localBuild" hidden>Unpacked build. Run the matching <b>dist&#92;TabbyVPN-Setup.exe</b> from your project folder.</p>
+<p>Open <b>TabbyVPN-Setup.exe</b> and choose OK. Leave this tab open. Setup continues automatically when the companion is ready.</p>
+<button id="retrySetup">Check again</button>
+<details><summary>Having trouble?</summary><p>Close routed tabs before updating. Use the installer for this extension and Windows user. If your organisation blocks native messaging, contact your administrator.</p></details>
+</div>
+</section>
+<div id="accountFlow" hidden>
+<h1 id="heading">Connect Mullvad</h1>
+<div id="entry" hidden>
+<p>Enter your account number once. TabbyVPN will register one of your five Mullvad devices and test a UK exit if available.</p>
+<form id="login" autocomplete="off">
+<div><label for="number">Mullvad account number</label>
+<input type="password" autocomplete="off" inputmode="numeric" placeholder="16 digits" id="number" maxlength="24" required></div>
+<button id="connect">Connect Mullvad</button>
+</form>
+<p>Your Windows helper sends the number directly to Mullvad. It saves only the device details, locations and WireGuard key under Windows encryption. TabbyVPN discards the number and login token.</p>
+</div>
+
+<div id="linked" hidden>
+<p id="device"></p>
+<p id="slots"></p>
+<label for="country">Test location</label>
+<select id="country"></select>
+<p><button id="check">Open Mullvad check</button> <button id="routes">Site routes</button></p>
+<p>The check opens a new tab in this window. All regular tabs share the exit for the check hostname until that tab closes. Other domains connect directly.</p>
+<details><summary>Manage device</summary>
+<p>Check your subscription, device key and registered device count with Mullvad. This does not change devices or store your number.</p>
+<form id="diagnose" autocomplete="off">
+<div><label for="verifyNumber">Mullvad account number</label>
+<input type="password" autocomplete="off" id="verifyNumber" inputmode="numeric" maxlength="24" required></div>
+<button>Check account</button>
+</form>
+<p><button id="refresh">Refresh countries</button> <button id="forget">Forget this device</button></p>
+<p>Forgetting removes the local key. To free its slot, remove the matching name from <a href="https://mullvad.net/en/account/devices" target="_blank" rel="noopener">Mullvad devices</a>. Close routed tabs first.</p>
+</details>
+</div>
+</div>
+<p role="status" id="status">Checking for TabbyVPN Companion…</p>
+<p id="version"></p>
+</main>
+<script src="locations.js"></script>
+<script src="account.js"></script></html>

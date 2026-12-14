@@ -1,0 +1,31 @@
+name: Windows checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: helper/go.mod
+          cache-dependency-path: helper/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test routing and build a local preview
+        shell: pwsh
+        run: |
+          node --test routing.test.cjs
+          if ($LASTEXITCODE) { exit 1 }
+          ./build.ps1 -Offline
+          python check.py
+          if ($LASTEXITCODE) { exit 1 }
+          Set-Location helper
+          go vet ./...
+          if ($LASTEXITCODE) { exit 1 }
+          go test ./setup

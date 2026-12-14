@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>TabbyVPN routes</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+<header><img src="48.png" alt="" width="38">TabbyVPN</header>
+<main>
+<h1>Site routes</h1>
+<a href="account.html">Manage Mullvad account</a>
+<p>Choose an exact hostname. Chrome will ask for access to that site. Future visits continue in the same tab. All regular tabs share the exit for this hostname until the last routed tab closes. Other domains connect directly.</p>
+<form>
+<div><label for="host">Website</label><input type="text" id="host" placeholder="www.example.com" required></div>
+<div><label for="route">Mullvad exit</label><select id="route" required></select></div>
+<button id="save">Route automatically</button>
+</form>
+<p>Automatic routing starts on top-level GET visits. POST navigations are blocked for saved sites. Third-party content, subdomains and existing connections may use your normal IP. Pausing affects future visits.</p>
+<p id="status" role="status"></p>
+<section><h2>Saved sites</h2>
+<input type="search" id="search" placeholder="Find a site or exit" aria-label="Find a site or exit">
+<div id="sites"></div></section>
+<section><h2>Active hostnames</h2><p>Close the tabs that started a route to stop it. Navigating away keeps the route active. A green VPN badge on the toolbar means the current hostname matches an active route.</p><div id="sessions"></div></section>
+<section><h2>Available exits</h2><p>Test a route through am.i.mullvad.net without opening a page. Use a separate WireGuard key for each simultaneous connection.</p>
+<div id="exits"></div></section>
+</main>
+<script src="locations.js"></script>
+<script src="manage.js"></script></html>

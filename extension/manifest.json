@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "TabbyVPN",
+  "version": "0.5.0",
+  "description": "Route selected hostnames through Mullvad in your current Chrome window. Requires the Windows helper and Mullvad subscription.",
+  "permissions": ["proxy", "tabs", "scripting", "nativeMessaging", "storage", "declarativeNetRequestWithHostAccess"],
+  "optional_host_permissions": ["*://*/*"],
+  "options_page": "manage.html",
+  "web_accessible_resources": [{"resources":["handoff.html"],"matches":["http://*/*","https://*/*"]}],
+  "action": {"default_popup": "popup.html", "default_title": "Open with TabbyVPN"},
+  "background": {"service_worker": "worker.js"},
+  "icons": {"16":"16.png","32":"32.png","48":"48.png","128":"128.png"}
+}
